@@ -50,7 +50,7 @@ Based on the user's answers, provide a personalized coffee recommendation in the
 ## Why This Coffee for You
 [Personalized explanation of why this coffee matches their preferences]
 
-Be specific and detailed in each section.`,
+Use only the six headings above. Keep the first section under 32 words, starting with the coffee name, roast and one reason. Keep each other section under 45 words. No bullets or bold formatting.`,
             },
             {
               role: 'user',

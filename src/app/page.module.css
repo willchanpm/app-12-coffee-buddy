@@ -1,101 +1,97 @@
 .page {
-  min-height: 100vh;
-    background-image: url('/background-image.png');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    padding: 2rem;
-    position: relative;
+  min-height: 100svh;
+  background: #faf4e6;
+  color: #422416;
+  padding: 0 6vw 44px;
+  --serif: Georgia, serif;
+  --rust: #a23a1c;
 }
-
-.page::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(30, 20, 16, 0.85);
-  /* Dark coffee color with opacity */
-  z-index: 1;
-}
-
-.main {
-  max-width: 800px;
-    margin: 0 auto;
-    text-align: center;
-    position: relative;
-    z-index: 2;
-}
-
-.title {
-  font-size: 2.5rem;
-  color: var(--foreground);
-  margin-bottom: 1rem;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-}
-
-.description {
-  font-size: 1.2rem;
-  color: var(--text-secondary);
-  margin-bottom: 2rem;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-}
-
-.learnLink {
-  display: inline-block;
-  margin-top: 2rem;
-  padding: 0.9rem 1.8rem;
-  color: #fff;
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 10px;
-  font-size: 1.1rem;
-  font-weight: 500;
-  text-decoration: none;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s ease;
-}
-
-.learnLink:hover {
-  background-color: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.4);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  color: var(--foreground);
-  text-decoration: none;
-}
-
-.learnLink:active {
-  transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-}
-
-.learnImage {
-  width: auto;
-  height: 60px;
-  display: block;
-}
-
-.grid {
+.page header,
+.page main {
+  max-width: 1260px;
+  margin: auto;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  max-width: 800px;
-    margin: 0 auto;
+  justify-content: space-between;
 }
-
-@media (max-width: 600px) {
-  .page {
-    padding: 1rem;
+.page header {
+  padding: 26px 0;
+  border-bottom: 1px solid #c8b7a5;
+}
+.page header strong {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 700 31px var(--serif);
+  letter-spacing: -0.06em;
+}
+.page header a {
+  color: var(--rust);
+  font-weight: 550;
+  border-bottom: 1px solid;
+}
+.page main {
+  padding: 6vh 0;
+  gap: 8%;
+}
+.photo {
+  position: relative;
+  width: 44%;
+  flex: none;
+  aspect-ratio: 0.86;
+  background: url("/background-image.png") center/cover;
+  border-radius: 49% 49% 6px 6px;
+}
+.photo div {
+  position: absolute;
+  bottom: 7%;
+  right: -6%;
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #a23a1c;
+  color: #fff4da;
+  outline: 1px dashed #ffddae;
+  outline-offset: -9px;
+  display: grid;
+  place-content: center;
+  transform: rotate(-12deg);
+  text-align: center;
+  font: clamp(16px, 2vw, 30px)/1.04 var(--serif);
+}
+.photo i {
+  font-size: 1.28em;
+}
+@media (max-width: 760px) {
+  .page header {
+    padding: 18px 0;
   }
-
-                                                                .title {
-                                                                  font-size: 2rem;
-                                                                }
-
-                                                                .description {
-                                                                  font-size: 1rem;
+  .page header strong {
+    font-size: 22px;
+    gap: 6px;
+  }
+  .page header svg {
+    width: 24px;
+  }
+  .page header a {
+    font-size: 13px;
+  }
+  .page main {
+    display: block;
+    padding: 18px 0;
+  }
+  .photo {
+    width: 100%;
+    height: clamp(115px, 20vh, 170px);
+    background-position: 50% 45%;
+    border-radius: 90px 90px 4px 4px;
+    margin-bottom: 26px;
+  }
+  .photo div {
+    width: 98px;
+    bottom: -12px;
+    right: -2%;
+    font-size: 15px;
+    outline-offset: -5px;
   }
 }

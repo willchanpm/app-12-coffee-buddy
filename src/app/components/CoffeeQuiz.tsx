@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import styles from "@/app/components/CoffeeQuiz.module.css";
 
 interface Question {
@@ -13,7 +13,7 @@ interface QuizState {
   answers: string[];
   isLoading: boolean;
   recommendation: string | null;
-  isClient: boolean;
+
   error: string | null;
 }
 
@@ -50,8 +50,7 @@ const questions: Question[] = [
     options: ["Sensitive to Acidity", "Enjoy Bright Notes"],
   },
   {
-    prompt:
-      "How many coffees do you drink per day?",
+    prompt: "How many coffees do you drink per day?",
     options: ["One Coffee a Day", "More than One Coffee a Day"],
   },
   {
@@ -67,17 +66,9 @@ export default function CoffeeQuiz() {
     answers: new Array(questions.length).fill(null),
     isLoading: false,
     recommendation: null,
-    isClient: false,
+
     error: null,
   });
-
-  useEffect(() => {
-    setState((prev) => ({
-      ...prev,
-      isClient: true,
-      answers: new Array(questions.length).fill(null),
-    }));
-  }, []);
 
   const handleAnswer = async (answer: string) => {
     const newAnswers = [...state.answers];
@@ -144,111 +135,79 @@ export default function CoffeeQuiz() {
       answers: new Array(questions.length).fill(null),
       isLoading: false,
       recommendation: null,
-      isClient: true,
+
       error: null,
     });
   };
 
-  if (!state.isClient) {
-    return null;
-  }
-
-  const currentQ = questions[state.currentQuestion];
-  const progress = (state.currentQuestion / questions.length) * 100;
-
+  const current = questions[state.currentQuestion];
+  const sections = state.recommendation
+    ?.replace(/\*\*/g, "")
+    .split(/^##\s+/m)
+    .map((s) => s.trim())
+    .filter(Boolean);
   return (
-    <div className={styles.container}>
-      {!state.recommendation ? (
+    <section className={styles.quiz} aria-live="polite">
+      {sections?.length ? (
         <>
-          <div className={styles.progressContainer}>
-            <div className={styles.progressBar}>
-              <div
-                className={styles.progressFill}
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <div className={styles.progressText}>
-              Question {state.currentQuestion + 1} of {questions.length}
-            </div>
-          </div>
-          <h2 className={styles.prompt}>{currentQ.prompt}</h2>
-          <div className={styles.options} key={state.currentQuestion}>
-            {currentQ.options.map((option, index) => (
-              <div key={index} className={styles.optionWrapper}>
-                <input
-                  type="radio"
-                  id={`option-${index}`}
-                  name={`question-${state.currentQuestion}`}
-                  value={option}
-                  checked={state.answers[state.currentQuestion] === option}
-                  onChange={() => handleAnswer(option)}
-                  className={styles.optionInput}
-                  disabled={state.isLoading}
-                />
-                <label
-                  htmlFor={`option-${index}`}
-                  className={styles.optionLabel}
-                >
-                  {option}
-                </label>
-              </div>
-            ))}
-          </div>
-          <div className={styles.navigation}>
+          <small>Your coffee match</small>
+          {sections.map((s, i) => {
+            const [title, ...lines] = s.split("\n");
+            if (!i) return <h1 key={i}>{lines.join(" ").trim() || title}</h1>;
+            return (
+              <details key={i}>
+                <summary>{title}</summary>
+                {lines.map(
+                  (l, n) =>
+                    l.trim() && <p key={n}>{l.replace(/^[-•] /, "")}</p>,
+                )}
+              </details>
+            );
+          })}
+          <div className={styles.actions}>
             <button
-              onClick={handleBack}
-              className={`${styles.navButton} ${
-                state.currentQuestion === 0 ? styles.disabled : ""
-              }`}
-              disabled={state.currentQuestion === 0 || state.isLoading}
+              onClick={() =>
+                setState({ ...state, recommendation: null, currentQuestion: 0 })
+              }
             >
-              <span className={styles.backArrow}>&larr;</span>Back
+              Review answers
             </button>
-            <button
-              onClick={handleReset}
-              className={styles.navButton}
-              disabled={state.isLoading}
-            >
-              Start Over
-            </button>
+            <button onClick={handleReset}>Start over</button>
           </div>
         </>
+      ) : state.isLoading ? (
+        <h1 role="status">Finding your match…</h1>
       ) : (
-        <div className={styles.recommendation}>
-          <h2>Your Perfect Coffee Match</h2>
-          <div className={styles.recommendationContent}>
-            {state.recommendation?.split('\n').map((line, index) => {
-              // Check if this line is a markdown header (starts with ##)
-              // This converts the structured response from the API into proper HTML headers
-              if (line.startsWith('## ')) {
-                const headerText = line.replace('## ', '');
-                return (
-                  <h3 key={index} className={styles.recommendationHeader}>
-                    {headerText}
-                  </h3>
-                );
-              }
-              // Regular paragraph text - only render non-empty lines
-              return line.trim() ? (
-                <p key={index} className={styles.recommendationParagraph}>
-                  {line}
-                </p>
-              ) : null;
-            })}
+        <>
+          <small>Bean finder　 /　 {state.currentQuestion + 1} of 9</small>
+          <div className={styles.track}>
+            {questions.map((q, i) => (
+              <span key={q.prompt} data-active={i <= state.currentQuestion} />
+            ))}
           </div>
-          <button onClick={handleReset} className={styles.resetButton}>
-            Take Quiz Again
-          </button>
-        </div>
+          <h1>{current.prompt}</h1>
+          {current.options.map((o, i) => (
+            <button
+              type="button"
+              className={styles.choice}
+              key={i}
+              aria-pressed={o === state.answers[state.currentQuestion]}
+              onClick={() => handleAnswer(o)}
+            >
+              <i aria-hidden="true">{i ? "B" : "A"}</i>
+              {o}
+              <span aria-hidden="true">→</span>
+            </button>
+          ))}
+          {state.error && <p role="alert">{state.error}</p>}
+          {state.currentQuestion > 0 && (
+            <div className={styles.actions}>
+              <button onClick={handleBack}>← Back</button>
+              <button onClick={handleReset}>Start over</button>
+            </div>
+          )}
+        </>
       )}
-
-      {state.isLoading && (
-        <div className={styles.loading}>
-          Brewing your perfect coffee recommendation...
-        </div>
-      )}
-
-      {state.error && <div className={styles.error}>{state.error}</div>}
-    </div>
+    </section>
   );
 }
